@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}Skills - SkillSync{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3">
+                    <i class="fas fa-cogs text-primary"></i> Available Skills
+                </h1>
+                <a href="{% url 'add_user_skill' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Add to My Skills
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {% for skill in page_obj %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <h5 class="card-title">{{ skill.name }}</h5>
+                            {% if skill.id in user_skills %}
+                                <span class="badge bg-success">
+                                    <i class="fas fa-check"></i> Added
+                                </span>
+                            {% endif %}
+                        </div>
+                        
+                        <p class="card-text text-muted">
+                            {{ skill.description|default:"No description available"|truncatewords:15 }}
+                        </p>
+                        
+                        <div class="mb-3">
+                            <span class="badge bg-{% if skill.category == 'technical' %}primary{% elif skill.category == 'soft' %}success{% elif skill.category == 'language' %}info{% else %}secondary{% endif %}">
+                                {{ skill.get_category_display }}
+                            </span>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                Added {{ skill.created_at|date:"M d, Y" }}
+                            </small>
+                            {% if skill.id not in user_skills %}
+                                <a href="{% url 'add_user_skill' %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-plus"></i> Add
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <i class="fas fa-cogs fa-4x text-muted mb-3"></i>
+                    <h4 class="text-muted">No skills available</h4>
+                    <p class="text-muted">Skills will appear here once added by administrators.</p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+        <div class="row mt-4">
+            <div class="col-12">
+                <nav aria-label="Skills pagination">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1">First</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                            </li>
+                        {% endif %}
+                        
+                        <li class="page-item active">
+                            <span class="page-link">
+                                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                            </span>
+                        </li>
+                        
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

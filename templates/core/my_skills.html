@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block title %}My Skills - SkillSync{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3">
+                    <i class="fas fa-user-cog text-success"></i> My Skills
+                </h1>
+                <a href="{% url 'add_user_skill' %}" class="btn btn-success">
+                    <i class="fas fa-plus"></i> Add New Skill
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {% if user_skills %}
+        <div class="row g-4">
+            {% for user_skill in user_skills %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <h5 class="card-title">{{ user_skill.skill.name }}</h5>
+                                <span class="badge bg-{% if user_skill.proficiency_level == 'advanced' %}success{% elif user_skill.proficiency_level == 'intermediate' %}warning{% else %}info{% endif %}">
+                                    {{ user_skill.get_proficiency_level_display }}
+                                </span>
+                            </div>
+                            
+                            <p class="card-text text-muted">
+                                {{ user_skill.skill.description|default:"No description available"|truncatewords:15 }}
+                            </p>
+                            
+                            <div class="mb-3">
+                                <span class="badge bg-{% if user_skill.skill.category == 'technical' %}primary{% elif user_skill.skill.category == 'soft' %}success{% elif user_skill.skill.category == 'language' %}info{% else %}secondary{% endif %}">
+                                    {{ user_skill.skill.get_category_display }}
+                                </span>
+                                
+                                {% if user_skill.self_assessed %}
+                                    <span class="badge bg-secondary ms-1">Self-Assessed</span>
+                                {% else %}
+                                    <span class="badge bg-primary ms-1">Verified</span>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Proficiency Progress Bar -->
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <small class="text-muted">Proficiency Level</small>
+                                    <small class="text-muted">
+                                        {% if user_skill.proficiency_level == 'beginner' %}33%
+                                        {% elif user_skill.proficiency_level == 'intermediate' %}66%
+                                        {% else %}100%{% endif %}
+                                    </small>
+                                </div>
+                                <div class="progress" style="height: 6px;">
+                                    <div class="progress-bar bg-{% if user_skill.proficiency_level == 'advanced' %}success{% elif user_skill.proficiency_level == 'intermediate' %}warning{% else %}info{% endif %}" 
+                                         style="width: {% if user_skill.proficiency_level == 'beginner' %}33{% elif user_skill.proficiency_level == 'intermediate' %}66{% else %}100{% endif %}%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">
+                                    Added {{ user_skill.created_at|date:"M d, Y" }}
+                                </small>
+                                <div class="btn-group" role="group">
+                                    <a href="{% url 'assessments_list' %}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-clipboard-check"></i> Test
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Skills Summary -->
+        <div class="row mt-5">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-chart-pie text-info"></i> Skills Summary
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-md-3">
+                                <h4 class="text-primary">{{ user_skills.count }}</h4>
+                                <p class="text-muted mb-0">Total Skills</p>
+                            </div>
+                            <div class="col-md-3">
+                                <h4 class="text-info">
+                                    {{ user_skills|length }}
+                                    {% comment %}Count beginner skills{% endcomment %}
+                                </h4>
+                                <p class="text-muted mb-0">Beginner</p>
+                            </div>
+                            <div class="col-md-3">
+                                <h4 class="text-warning">
+                                    {% comment %}Count intermediate skills{% endcomment %}
+                                    0
+                                </h4>
+                                <p class="text-muted mb-0">Intermediate</p>
+                            </div>
+                            <div class="col-md-3">
+                                <h4 class="text-success">
+                                    {% comment %}Count advanced skills{% endcomment %}
+                                    0
+                                </h4>
+                                <p class="text-muted mb-0">Advanced</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="row">
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <i class="fas fa-user-cog fa-4x text-muted mb-4"></i>
+                    <h4 class="text-muted mb-3">No Skills Added Yet</h4>
+                    <p class="text-muted mb-4">Start building your skill profile by adding your first skill.</p>
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                        <a href="{% url 'add_user_skill' %}" class="btn btn-success btn-lg me-md-2">
+                            <i class="fas fa-plus"></i> Add Your First Skill
+                        </a>
+                        <a href="{% url 'skills_list' %}" class="btn btn-outline-primary btn-lg">
+                            <i class="fas fa-search"></i> Browse Skills
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

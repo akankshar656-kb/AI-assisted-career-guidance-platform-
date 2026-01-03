@@ -1,0 +1,276 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - SkillSync{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3">
+                    <i class="fas fa-tachometer-alt text-primary"></i> 
+                    Welcome back, {{ user.first_name|default:user.username }}!
+                </h1>
+                <div class="text-muted">
+                    <i class="fas fa-calendar"></i> {{ "now"|date:"F d, Y" }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>{{ user_skills.count }}</h4>
+                            <p class="mb-0">My Skills</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-cogs fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>{{ recent_tests.count }}</h4>
+                            <p class="mb-0">Tests Taken</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-clipboard-check fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>{{ user_progress.count }}</h4>
+                            <p class="mb-0">In Progress</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-chart-line fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4>{{ job_readiness|length }}</h4>
+                            <p class="mb-0">Job Matches</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-briefcase fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Job Readiness -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-briefcase text-primary"></i> Job Role Readiness
+                    </h5>
+                    <a href="{% url 'job_roles_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if job_readiness %}
+                        {% for job in job_readiness %}
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <h6 class="mb-0">{{ job.job_role.title }}</h6>
+                                    <span class="badge bg-{% if job.readiness_percentage >= 80 %}success{% elif job.readiness_percentage >= 60 %}warning{% else %}danger{% endif %}">
+                                        {{ job.readiness_percentage }}%
+                                    </span>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-{% if job.readiness_percentage >= 80 %}success{% elif job.readiness_percentage >= 60 %}warning{% else %}danger{% endif %}" 
+                                         style="width: {{ job.readiness_percentage }}%"></div>
+                                </div>
+                                <small class="text-muted">
+                                    {{ job.matched_skills }}/{{ job.total_required }} skills matched
+                                </small>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-briefcase fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">Add skills to see job role matches</p>
+                            <a href="{% url 'add_user_skill' %}" class="btn btn-primary">Add Skills</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- My Skills -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-cogs text-success"></i> My Skills
+                    </h5>
+                    <a href="{% url 'my_skills' %}" class="btn btn-sm btn-outline-success">Manage</a>
+                </div>
+                <div class="card-body">
+                    {% if user_skills %}
+                        {% for skill in user_skills|slice:":5" %}
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span>{{ skill.skill.name }}</span>
+                                <span class="badge bg-{% if skill.proficiency_level == 'advanced' %}success{% elif skill.proficiency_level == 'intermediate' %}warning{% else %}info{% endif %}">
+                                    {{ skill.get_proficiency_level_display }}
+                                </span>
+                            </div>
+                        {% endfor %}
+                        {% if user_skills.count > 5 %}
+                            <div class="text-center mt-3">
+                                <small class="text-muted">+{{ user_skills.count|add:"-5" }} more skills</small>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-3">
+                            <i class="fas fa-plus-circle fa-2x text-muted mb-2"></i>
+                            <p class="text-muted mb-2">No skills added yet</p>
+                            <a href="{% url 'add_user_skill' %}" class="btn btn-sm btn-success">Add Skills</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-2">
+        <!-- Recent Test Results -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clipboard-check text-info"></i> Recent Test Results
+                    </h5>
+                    <a href="{% url 'assessments_list' %}" class="btn btn-sm btn-outline-info">Take Assessment</a>
+                </div>
+                <div class="card-body">
+                    {% if recent_tests %}
+                        {% for test in recent_tests %}
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <h6 class="mb-1">{{ test.assessment.title }}</h6>
+                                    <small class="text-muted">{{ test.assessment.skill.name }}</small>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge bg-{% if test.passed %}success{% else %}danger{% endif %} mb-1">
+                                        {{ test.score }}%
+                                    </span>
+                                    <br>
+                                    <small class="text-muted">{{ test.completed_at|date:"M d" }}</small>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-3">
+                            <i class="fas fa-clipboard-list fa-2x text-muted mb-2"></i>
+                            <p class="text-muted mb-2">No assessments taken yet</p>
+                            <a href="{% url 'assessments_list' %}" class="btn btn-sm btn-info">Take Assessment</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Learning Progress -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-line text-warning"></i> Learning Progress
+                    </h5>
+                    <a href="{% url 'progress_tracker' %}" class="btn btn-sm btn-outline-warning">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if user_progress %}
+                        {% for progress in user_progress|slice:":5" %}
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <h6 class="mb-0">{{ progress.skill.name }}</h6>
+                                    <span class="badge bg-{% if progress.status == 'completed' %}success{% elif progress.status == 'in_progress' %}warning{% else %}secondary{% endif %}">
+                                        {{ progress.get_status_display }}
+                                    </span>
+                                </div>
+                                <div class="progress" style="height: 6px;">
+                                    <div class="progress-bar bg-warning" style="width: {{ progress.progress_percentage }}%"></div>
+                                </div>
+                                <small class="text-muted">{{ progress.progress_percentage }}% complete</small>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-3">
+                            <i class="fas fa-chart-line fa-2x text-muted mb-2"></i>
+                            <p class="text-muted mb-2">Start learning to track progress</p>
+                            <a href="{% url 'skills_list' %}" class="btn btn-sm btn-warning">Browse Skills</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bolt text-primary"></i> Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <a href="{% url 'add_user_skill' %}" class="btn btn-outline-primary w-100">
+                                <i class="fas fa-plus"></i> Add Skill
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{% url 'assessments_list' %}" class="btn btn-outline-success w-100">
+                                <i class="fas fa-clipboard-check"></i> Take Assessment
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{% url 'job_roles_list' %}" class="btn btn-outline-info w-100">
+                                <i class="fas fa-briefcase"></i> Explore Jobs
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{% url 'profile' %}" class="btn btn-outline-warning w-100">
+                                <i class="fas fa-user"></i> Update Profile
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

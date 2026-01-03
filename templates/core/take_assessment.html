@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ assessment.title }} - SkillSync{% endblock %}
+
+{% block extra_css %}
+<style>
+    .question-card {
+        border-left: 4px solid #007bff;
+    }
+    .option-label {
+        cursor: pointer;
+        padding: 10px;
+        border-radius: 5px;
+        transition: background-color 0.2s;
+    }
+    .option-label:hover {
+        background-color: #f8f9fa;
+    }
+    .timer {
+        position: sticky;
+        top: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Assessment Header -->
+    <div class="row mb-4">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">
+                            <i class="fas fa-clipboard-check"></i> {{ assessment.title }}
+                        </h4>
+                        <span class="badge bg-light text-dark">
+                            {{ assessment.skill.name }}
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <strong class="text-primary">{{ questions.count }}</strong>
+                            <p class="mb-0 text-muted">Questions</p>
+                        </div>
+                        <div class="col-md-3">
+                            <strong class="text-warning">{{ assessment.time_limit }}</strong>
+                            <p class="mb-0 text-muted">Minutes</p>
+                        </div>
+                        <div class="col-md-3">
+                            <strong class="text-success">{{ assessment.passing_score }}%</strong>
+                            <p class="mb-0 text-muted">Passing Score</p>
+                        </div>
+                        <div class="col-md-3">
+                            <strong class="text-info">{{ assessment.get_difficulty_level_display }}</strong>
+                            <p class="mb-0 text-muted">Difficulty</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Timer Card -->
+        <div class="col-lg-4">
+            <div class="card timer">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clock"></i> Time Remaining
+                    </h5>
+                </div>
+                <div class="card-body text-center">
+                    <h2 id="timer" class="text-warning">{{ assessment.time_limit }}:00</h2>
+                    <p class="mb-0 text-muted">Minutes:Seconds</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assessment Form -->
+    <form method="post" id="assessmentForm">
+        {% csrf_token %}
+        
+        <div class="row">
+            <div class="col-12">
+                {% for question in questions %}
+                    <div class="card question-card mb-4">
+                        <div class="card-header">
+                            <h6 class="mb-0">
+                                <span class="badge bg-primary me-2">{{ forloop.counter }}</span>
+                                Question {{ forloop.counter }} of {{ questions.count }}
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <h6 class="mb-4">{{ question.question_text }}</h6>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-2">
+                                    <label class="option-label d-block">
+                                        <input type="radio" name="question_{{ question.id }}" value="A" class="form-check-input me-2" required>
+                                        <strong>A.</strong> {{ question.option_a }}
+                                    </label>
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <label class="option-label d-block">
+                                        <input type="radio" name="question_{{ question.id }}" value="B" class="form-check-input me-2" required>
+                                        <strong>B.</strong> {{ question.option_b }}
+                                    </label>
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <label class="option-label d-block">
+                                        <input type="radio" name="question_{{ question.id }}" value="C" class="form-check-input me-2" required>
+                                        <strong>C.</strong> {{ question.option_c }}
+                                    </label>
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <label class="option-label d-block">
+                                        <input type="radio" name="question_{{ question.id }}" value="D" class="form-check-input me-2" required>
+                                        <strong>D.</strong> {{ question.option_d }}
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+                
+                <!-- Submit Section -->
+                <div class="card">
+                    <div class="card-body text-center">
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i>
+                            <strong>Important:</strong> Make sure you have answered all questions before submitting. 
+                            You cannot change your answers after submission.
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                            <a href="{% url 'assessments_list' %}" class="btn btn-outline-secondary btn-lg me-md-2">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg" onclick="return confirm('Are you sure you want to submit your assessment?')">
+                                <i class="fas fa-paper-plane"></i> Submit Assessment
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Timer functionality
+    let timeLimit = {{ assessment.time_limit }} * 60; // Convert to seconds
+    let timer = document.getElementById('timer');
+    
+    function updateTimer() {
+        let minutes = Math.floor(timeLimit / 60);
+        let seconds = timeLimit % 60;
+        
+        timer.textContent = minutes.toString().padStart(2, '0') + ':' + seconds.toString().padStart(2, '0');
+        
+        if (timeLimit <= 0) {
+            alert('Time is up! Submitting your assessment...');
+            document.getElementById('assessmentForm').submit();
+            return;
+        }
+        
+        // Change color when time is running low
+        if (timeLimit <= 300) { // 5 minutes
+            timer.className = 'text-danger';
+        } else if (timeLimit <= 600) { // 10 minutes
+            timer.className = 'text-warning';
+        }
+        
+        timeLimit--;
+    }
+    
+    // Update timer every second
+    setInterval(updateTimer, 1000);
+    
+    // Prevent accidental page refresh
+    window.addEventListener('beforeunload', function(e) {
+        e.preventDefault();
+        e.returnValue = 'Are you sure you want to leave? Your progress will be lost.';
+    });
+    
+    // Remove warning when form is submitted
+    document.getElementById('assessmentForm').addEventListener('submit', function() {
+        window.removeEventListener('beforeunload', function() {});
+    });
+</script>
+{% endblock %}

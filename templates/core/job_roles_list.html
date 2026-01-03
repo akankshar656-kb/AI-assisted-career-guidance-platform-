@@ -1,0 +1,231 @@
+{% extends 'base.html' %}
+
+{% block title %}Job Roles - SkillSync{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3">
+                    <i class="fas fa-briefcase text-primary"></i> Job Role Matching
+                </h1>
+                <div class="text-muted">
+                    <i class="fas fa-info-circle"></i> See how ready you are for different roles
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if job_matches %}
+        <div class="row g-4">
+            {% for match in job_matches %}
+                <div class="col-lg-6">
+                    <div class="card h-100">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">{{ match.job_role.title }}</h5>
+                            <div class="text-end">
+                                <span class="badge bg-{% if match.readiness_percentage >= 80 %}success{% elif match.readiness_percentage >= 60 %}warning{% elif match.readiness_percentage >= 40 %}info{% else %}danger{% endif %} fs-6">
+                                    {{ match.readiness_percentage }}% Ready
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="card-body">
+                            <p class="text-muted mb-3">{{ match.job_role.description|truncatewords:20 }}</p>
+                            
+                            <div class="mb-3">
+                                <span class="badge bg-secondary">{{ match.job_role.get_experience_level_display }}</span>
+                            </div>
+                            
+                            <!-- Progress Bar -->
+                            <div class="mb-4">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <small class="text-muted">Overall Readiness</small>
+                                    <small class="text-muted">{{ match.matched_skills|length }}/{{ match.total_required }} skills</small>
+                                </div>
+                                <div class="progress" style="height: 10px;">
+                                    <div class="progress-bar bg-{% if match.readiness_percentage >= 80 %}success{% elif match.readiness_percentage >= 60 %}warning{% elif match.readiness_percentage >= 40 %}info{% else %}danger{% endif %}" 
+                                         style="width: {{ match.readiness_percentage }}%"></div>
+                                </div>
+                            </div>
+                            
+                            <!-- Matched Skills -->
+                            {% if match.matched_skills %}
+                                <div class="mb-3">
+                                    <h6 class="text-success">
+                                        <i class="fas fa-check-circle"></i> Matched Skills ({{ match.matched_skills|length }})
+                                    </h6>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        {% for skill in match.matched_skills %}
+                                            <span class="badge bg-success" title="Required: {{ skill.required_level|title }}, Your Level: {{ skill.user_level|title }}">
+                                                {{ skill.skill.name }}
+                                                <i class="fas fa-check ms-1"></i>
+                                            </span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% endif %}
+                            
+                            <!-- Missing Skills -->
+                            {% if match.missing_skills %}
+                                <div class="mb-3">
+                                    <h6 class="text-danger">
+                                        <i class="fas fa-times-circle"></i> Missing Skills ({{ match.missing_skills|length }})
+                                    </h6>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        {% for skill in match.missing_skills %}
+                                            <span class="badge bg-{% if skill.user_level %}warning{% else %}danger{% endif %}" 
+                                                  title="Required: {{ skill.required_level|title }}{% if skill.user_level %}, Your Level: {{ skill.user_level|title }}{% else %}, Not Added{% endif %}">
+                                                {{ skill.skill.name }}
+                                                {% if skill.user_level %}
+                                                    <i class="fas fa-arrow-up ms-1"></i>
+                                                {% else %}
+                                                    <i class="fas fa-plus ms-1"></i>
+                                                {% endif %}
+                                            </span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% endif %}
+                            
+                            <!-- Action Buttons -->
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <div>
+                                    {% if match.readiness_percentage >= 80 %}
+                                        <span class="text-success">
+                                            <i class="fas fa-thumbs-up"></i> Great match!
+                                        </span>
+                                    {% elif match.readiness_percentage >= 60 %}
+                                        <span class="text-warning">
+                                            <i class="fas fa-chart-line"></i> Good potential
+                                        </span>
+                                    {% else %}
+                                        <span class="text-info">
+                                            <i class="fas fa-graduation-cap"></i> Keep learning
+                                        </span>
+                                    {% endif %}
+                                </div>
+                                <div class="btn-group" role="group">
+                                    {% if match.missing_skills %}
+                                        <a href="{% url 'add_user_skill' %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-plus"></i> Add Skills
+                                        </a>
+                                    {% endif %}
+                                    <a href="{% url 'assessments_list' %}" class="btn btn-sm btn-outline-success">
+                                        <i class="fas fa-clipboard-check"></i> Take Tests
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Summary Statistics -->
+        <div class="row mt-5">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-chart-bar text-info"></i> Your Job Readiness Summary
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-md-3">
+                                <h4 class="text-success">
+                                    {% for match in job_matches %}
+                                        {% if match.readiness_percentage >= 80 %}{{ forloop.counter0|add:1 }}{% endif %}
+                                    {% empty %}0{% endfor %}
+                                </h4>
+                                <p class="text-muted mb-0">Highly Suitable</p>
+                                <small class="text-muted">(80%+ ready)</small>
+                            </div>
+                            <div class="col-md-3">
+                                <h4 class="text-warning">
+                                    {% for match in job_matches %}
+                                        {% if match.readiness_percentage >= 60 and match.readiness_percentage < 80 %}{{ forloop.counter0|add:1 }}{% endif %}
+                                    {% empty %}0{% endfor %}
+                                </h4>
+                                <p class="text-muted mb-0">Good Potential</p>
+                                <small class="text-muted">(60-79% ready)</small>
+                            </div>
+                            <div class="col-md-3">
+                                <h4 class="text-info">
+                                    {% for match in job_matches %}
+                                        {% if match.readiness_percentage >= 40 and match.readiness_percentage < 60 %}{{ forloop.counter0|add:1 }}{% endif %}
+                                    {% empty %}0{% endfor %}
+                                </h4>
+                                <p class="text-muted mb-0">Developing</p>
+                                <small class="text-muted">(40-59% ready)</small>
+                            </div>
+                            <div class="col-md-3">
+                                <h4 class="text-danger">
+                                    {% for match in job_matches %}
+                                        {% if match.readiness_percentage < 40 %}{{ forloop.counter0|add:1 }}{% endif %}
+                                    {% empty %}0{% endfor %}
+                                </h4>
+                                <p class="text-muted mb-0">Needs Work</p>
+                                <small class="text-muted">(Below 40%)</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recommendations -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card bg-light">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-lightbulb text-warning"></i> Recommendations
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6><i class="fas fa-plus text-success"></i> To Improve Your Readiness:</h6>
+                                <ul>
+                                    <li>Add missing skills to your profile</li>
+                                    <li>Take assessments to verify your skills</li>
+                                    <li>Focus on skills required by multiple roles</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h6><i class="fas fa-target text-primary"></i> Focus Areas:</h6>
+                                <ul>
+                                    <li>Prioritize roles with 60%+ readiness</li>
+                                    <li>Develop skills for your target experience level</li>
+                                    <li>Consider both technical and soft skills</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="row">
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <i class="fas fa-briefcase fa-4x text-muted mb-4"></i>
+                    <h4 class="text-muted mb-3">No Job Roles Available</h4>
+                    <p class="text-muted mb-4">Job roles will appear here once created by administrators.</p>
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                        <a href="{% url 'add_user_skill' %}" class="btn btn-primary btn-lg me-md-2">
+                            <i class="fas fa-plus"></i> Add Skills First
+                        </a>
+                        <a href="{% url 'skills_list' %}" class="btn btn-outline-primary btn-lg">
+                            <i class="fas fa-search"></i> Browse Skills
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+
+{% block title %}Progress Tracker - SkillSync{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3">
+                    <i class="fas fa-chart-line text-warning"></i> Learning Progress Tracker
+                </h1>
+                <a href="{% url 'add_user_skill' %}" class="btn btn-warning">
+                    <i class="fas fa-plus"></i> Add New Skill
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {% if user_progress %}
+        <div class="row g-4">
+            {% for progress in user_progress %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <h5 class="card-title">{{ progress.skill.name }}</h5>
+                                <span class="badge bg-{% if progress.status == 'completed' %}success{% elif progress.status == 'in_progress' %}warning{% else %}secondary{% endif %}">
+                                    {{ progress.get_status_display }}
+                                </span>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <span class="badge bg-{% if progress.skill.category == 'technical' %}primary{% elif progress.skill.category == 'soft' %}success{% else %}info{% endif %}">
+                                    {{ progress.skill.get_category_display }}
+                                </span>
+                            </div>
+                            
+                            <!-- Progress Bar -->
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <small class="text-muted">Progress</small>
+                                    <small class="text-muted">{{ progress.progress_percentage }}%</small>
+                                </div>
+                                <div class="progress" style="height: 10px;">
+                                    <div class="progress-bar bg-{% if progress.status == 'completed' %}success{% elif progress.status == 'in_progress' %}warning{% else %}secondary{% endif %}" 
+                                         style="width: {{ progress.progress_percentage }}%"></div>
+                                </div>
+                            </div>
+                            
+                            <!-- Update Progress Form -->
+                            <form method="post" class="mb-3">
+                                {% csrf_token %}
+                                <input type="hidden" name="progress_id" value="{{ progress.id }}">
+                                
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <select name="status" class="form-select form-select-sm">
+                                            <option value="not_started" {% if progress.status == 'not_started' %}selected{% endif %}>Not Started</option>
+                                            <option value="in_progress" {% if progress.status == 'in_progress' %}selected{% endif %}>In Progress</option>
+                                            <option value="completed" {% if progress.status == 'completed' %}selected{% endif %}>Completed</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-6">
+                                        <input type="number" name="percentage" class="form-control form-control-sm" 
+                                               value="{{ progress.progress_percentage }}" min="0" max="100" placeholder="%">
+                                    </div>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-sm btn-outline-primary mt-2 w-100">
+                                    <i class="fas fa-save"></i> Update Progress
+                                </button>
+                            </form>
+                            
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">
+                                    Last updated: {{ progress.last_activity|date:"M d, Y" }}
+                                </small>
+                                <a href="{% url 'assessments_list' %}" class="btn btn-sm btn-outline-success">
+                                    <i class="fas fa-clipboard-check"></i> Test
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Progress Summary -->
+        <div class="row mt-5">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-chart-pie text-info"></i> Progress Summary
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-md-3">
+                                <h4 class="text-primary">{{ user_progress.count }}</h4>
+                                <p class="text-muted mb-0">Total Skills</p>
+                            </div>
+                            <div class="col-md-3">
+                                <h4 class="text-success">
+                                    {% for p in user_progress %}{% if p.status == 'completed' %}{{ forloop.counter0|add:1 }}{% endif %}{% empty %}0{% endfor %}
+                                </h4>
+                                <p class="text-muted mb-0">Completed</p>
+                            </div>
+                            <div class="col-md-3">
+                                <h4 class="text-warning">
+                                    {% for p in user_progress %}{% if p.status == 'in_progress' %}{{ forloop.counter0|add:1 }}{% endif %}{% empty %}0{% endfor %}
+                                </h4>
+                                <p class="text-muted mb-0">In Progress</p>
+                            </div>
+                            <div class="col-md-3">
+                                <h4 class="text-secondary">
+                                    {% for p in user_progress %}{% if p.status == 'not_started' %}{{ forloop.counter0|add:1 }}{% endif %}{% empty %}0{% endfor %}
+                                </h4>
+                                <p class="text-muted mb-0">Not Started</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="row">
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <i class="fas fa-chart-line fa-4x text-muted mb-4"></i>
+                    <h4 class="text-muted mb-3">No Progress to Track</h4>
+                    <p class="text-muted mb-4">Add skills to your profile to start tracking your learning progress.</p>
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                        <a href="{% url 'add_user_skill' %}" class="btn btn-warning btn-lg me-md-2">
+                            <i class="fas fa-plus"></i> Add Skills
+                        </a>
+                        <a href="{% url 'skills_list' %}" class="btn btn-outline-primary btn-lg">
+                            <i class="fas fa-search"></i> Browse Skills
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

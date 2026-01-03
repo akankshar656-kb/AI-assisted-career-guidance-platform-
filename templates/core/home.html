@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+
+{% block title %}SkillSync - AI-Assisted Career Guidance{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="bg-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">
+                    <i class="fas fa-rocket"></i> SkillSync
+                </h1>
+                <p class="lead mb-4">
+                    AI-Assisted Career Guidance & Job Readiness Platform. 
+                    Assess your skills, track progress, and match with perfect job roles.
+                </p>
+                {% if not user.is_authenticated %}
+                    <div class="d-grid gap-2 d-md-flex">
+                        <a href="{% url 'register' %}" class="btn btn-light btn-lg me-md-2">
+                            <i class="fas fa-user-plus"></i> Get Started
+                        </a>
+                        <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg">
+                            <i class="fas fa-sign-in-alt"></i> Login
+                        </a>
+                    </div>
+                {% else %}
+                    <a href="{% url 'dashboard' %}" class="btn btn-light btn-lg">
+                        <i class="fas fa-tachometer-alt"></i> Go to Dashboard
+                    </a>
+                {% endif %}
+            </div>
+            <div class="col-lg-6 text-center">
+                <i class="fas fa-chart-line" style="font-size: 200px; opacity: 0.3;"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col">
+                <h2 class="display-5 fw-bold">Platform Features</h2>
+                <p class="lead text-muted">Everything you need for career development</p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 text-center border-0 shadow">
+                    <div class="card-body">
+                        <div class="text-primary mb-3">
+                            <i class="fas fa-cogs fa-3x"></i>
+                        </div>
+                        <h5 class="card-title">Skill Assessment</h5>
+                        <p class="card-text">
+                            Take comprehensive assessments to evaluate your technical and soft skills.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card h-100 text-center border-0 shadow">
+                    <div class="card-body">
+                        <div class="text-success mb-3">
+                            <i class="fas fa-briefcase fa-3x"></i>
+                        </div>
+                        <h5 class="card-title">Job Role Matching</h5>
+                        <p class="card-text">
+                            Get matched with job roles based on your skills and see your readiness percentage.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card h-100 text-center border-0 shadow">
+                    <div class="card-body">
+                        <div class="text-warning mb-3">
+                            <i class="fas fa-chart-line fa-3x"></i>
+                        </div>
+                        <h5 class="card-title">Progress Tracking</h5>
+                        <p class="card-text">
+                            Track your learning progress and see how you're improving over time.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Statistics Section -->
+<section class="bg-light py-5">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-3">
+                <div class="card border-0 bg-transparent">
+                    <div class="card-body">
+                        <h2 class="text-primary fw-bold">{{ skills_count }}</h2>
+                        <p class="text-muted">Skills Available</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 bg-transparent">
+                    <div class="card-body">
+                        <h2 class="text-success fw-bold">{{ job_roles_count }}</h2>
+                        <p class="text-muted">Job Roles</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 bg-transparent">
+                    <div class="card-body">
+                        <h2 class="text-warning fw-bold">{{ users_count }}</h2>
+                        <p class="text-muted">Active Users</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 bg-transparent">
+                    <div class="card-body">
+                        <h2 class="text-info fw-bold">100%</h2>
+                        <p class="text-muted">Success Rate</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col">
+                <h2 class="display-5 fw-bold">How It Works</h2>
+                <p class="lead text-muted">Simple steps to career success</p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-3 text-center">
+                <div class="mb-3">
+                    <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                        <span class="fw-bold">1</span>
+                    </div>
+                </div>
+                <h5>Register & Profile</h5>
+                <p class="text-muted">Create your account and set up your profile</p>
+            </div>
+            
+            <div class="col-md-3 text-center">
+                <div class="mb-3">
+                    <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                        <span class="fw-bold">2</span>
+                    </div>
+                </div>
+                <h5>Add Skills</h5>
+                <p class="text-muted">Select and add your current skills with proficiency levels</p>
+            </div>
+            
+            <div class="col-md-3 text-center">
+                <div class="mb-3">
+                    <div class="bg-warning text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                        <span class="fw-bold">3</span>
+                    </div>
+                </div>
+                <h5>Take Assessments</h5>
+                <p class="text-muted">Validate your skills through comprehensive assessments</p>
+            </div>
+            
+            <div class="col-md-3 text-center">
+                <div class="mb-3">
+                    <div class="bg-info text-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                        <span class="fw-bold">4</span>
+                    </div>
+                </div>
+                <h5>Get Matched</h5>
+                <p class="text-muted">See job role matches and track your readiness</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+{% if not user.is_authenticated %}
+<section class="bg-primary text-white py-5">
+    <div class="container text-center">
+        <h2 class="mb-4">Ready to Start Your Career Journey?</h2>
+        <p class="lead mb-4">Join thousands of professionals who are advancing their careers with SkillSync</p>
+        <a href="{% url 'register' %}" class="btn btn-light btn-lg">
+            <i class="fas fa-rocket"></i> Start Now - It's Free!
+        </a>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

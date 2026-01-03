@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Skill - SkillSync{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-plus"></i> Add New Skill
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.skill.id_for_label }}" class="form-label">
+                                <i class="fas fa-cog"></i> Select Skill
+                            </label>
+                            {{ form.skill }}
+                            {% if form.skill.errors %}
+                                <div class="text-danger small mt-1">{{ form.skill.errors }}</div>
+                            {% endif %}
+                            <div class="form-text">Choose a skill you want to add to your profile.</div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="{{ form.proficiency_level.id_for_label }}" class="form-label">
+                                <i class="fas fa-chart-line"></i> Proficiency Level
+                            </label>
+                            {{ form.proficiency_level }}
+                            {% if form.proficiency_level.errors %}
+                                <div class="text-danger small mt-1">{{ form.proficiency_level.errors }}</div>
+                            {% endif %}
+                            <div class="form-text">
+                                <strong>Beginner:</strong> Basic understanding<br>
+                                <strong>Intermediate:</strong> Practical experience<br>
+                                <strong>Advanced:</strong> Expert level knowledge
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'my_skills' %}" class="btn btn-outline-secondary me-md-2">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-plus"></i> Add Skill
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Help Section -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-info-circle text-info"></i> Tips for Adding Skills
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <ul class="mb-0">
+                        <li>Be honest about your proficiency level</li>
+                        <li>You can take assessments later to verify your skills</li>
+                        <li>Skills help match you with relevant job roles</li>
+                        <li>You can update your proficiency level anytime</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
